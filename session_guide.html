@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic AI in BFSI</title>
+<style>
+  :root{
+    --ink:#14213d; --ink-2:#3d4a63; --muted:#6b7280; --line:#dfe4ee; --soft:#f4f6fb;
+    --brand:#1d4ed8; --brand-soft:#e8efff; --teal:#0f766e; --teal-soft:#e6f5f3;
+    --amber:#b45309; --amber-soft:#fdf3e4; --red:#b91c1c; --red-soft:#fdecec;
+    --violet:#6d28d9; --violet-soft:#f1ebfd; --green:#15803d; --green-soft:#e8f6ec;
+    --code:#0f172a;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  .page{max-width:920px;margin:0 auto;padding:0 16px 48px}
+  h1,h2,h3,h4{line-height:1.25;margin:0}
+  h2{font-size:22px;margin:40px 0 6px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+  h2 .num{display:inline-block;min-width:34px;font-size:.8em;color:var(--brand);font-variant-numeric:tabular-nums;margin-right:6px}
+  .module h3{margin-top:18px}
+  .glossary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 18px;font-size:13.5px}
+  .glossary b{color:var(--ink)}
+  h3{font-size:16.5px;margin:22px 0 6px}
+  p{margin:8px 0}
+  .lead{color:var(--ink-2);font-size:15.5px}
+  .muted{color:var(--muted)}
+  code{font-family:Consolas,"Cascadia Mono",Menlo,monospace;font-size:.88em;background:var(--soft);
+       border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+  pre{font-family:Consolas,"Cascadia Mono",Menlo,monospace;font-size:12.5px;line-height:1.5;background:var(--code);
+      color:#e2e8f0;border-radius:8px;padding:12px 14px;overflow-x:auto;margin:10px 0;white-space:pre}
+  pre .c{color:#94a3b8} pre .k{color:#93c5fd} pre .s{color:#86efac} pre .f{color:#fcd34d}
+  ul,ol{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{background:var(--soft);font-weight:600;color:var(--ink-2);font-size:13px;text-transform:uppercase;letter-spacing:.3px}
+  svg{max-width:100%;height:auto;display:block}
+
+  /* Cover */
+  .cover{padding:56px 0 28px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--brand)}
+  .cover h1{font-size:36px;margin:10px 0 8px;letter-spacing:-.4px}
+  .cover .sub{font-size:18px;color:var(--ink-2);margin:0 0 22px}
+  .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .meta div{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .meta b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600}
+  .meta span{font-weight:600}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fff;break-inside:avoid}
+  .card h4{font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-2);margin-bottom:6px}
+
+  /* Timeline */
+  .timeline{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px}
+  .slot{display:grid;grid-template-columns:110px 1fr 190px;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);break-inside:avoid}
+  .slot:last-child{border-bottom:none}
+  .slot .t{font-weight:700;font-variant-numeric:tabular-nums}
+  .slot .t small{display:block;font-weight:500;color:var(--muted)}
+  .slot h4{font-size:15px;margin-bottom:2px}
+  .slot .what{font-size:13.5px;color:var(--ink-2)}
+  .slot .file{font-size:12.5px;color:var(--muted);align-self:center}
+  .bar{height:8px;border-radius:99px;display:flex;overflow:hidden;margin:14px 0 4px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink-2)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+  /* Modules */
+  .module{border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:10px;padding:16px 18px;margin:16px 0}
+  .module-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .module-head h3{margin:0;font-size:18px}
+  .pill{font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;background:var(--soft);color:var(--ink-2);white-space:nowrap}
+  .takeaway{background:var(--green-soft);border-radius:8px;padding:10px 14px;margin-top:10px;font-size:14px}
+  .takeaway b{color:var(--green)}
+  .note{background:var(--amber-soft);border-radius:8px;padding:10px 14px;margin-top:10px;font-size:14px}
+  .note b{color:var(--amber)}
+
+  .scen{display:grid;grid-template-columns:28px 1fr;gap:4px 10px;padding:10px 0;border-bottom:1px dashed var(--line);break-inside:avoid}
+  .scen:last-child{border-bottom:none}
+  .scen .n{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .scen q{font-style:italic;quotes:"“" "”"}
+  .scen .r{font-size:13.5px;color:var(--ink-2)}
+
+  .vs th:nth-child(2){background:var(--amber-soft);color:var(--amber)}
+  .vs th:nth-child(3){background:var(--violet-soft);color:var(--violet)}
+  .oneline{border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:15px;text-align:center;margin:12px 0;background:var(--soft)}
+  .oneline .t{color:var(--amber);font-weight:700} .oneline .s{color:var(--violet);font-weight:700}
+  .check li{list-style:none;margin-left:-18px}
+  .check li::before{content:"☐ ";color:var(--brand)}
+  footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+
+  @media (max-width:700px){
+    .meta{grid-template-columns:1fr 1fr}
+    .grid2,.glossary{grid-template-columns:1fr}
+    .slot{grid-template-columns:1fr;gap:4px}
+    .cover h1{font-size:28px}
+    table{display:block;overflow-x:auto}
+  }
+
+  @page{size:A4;margin:16mm 14mm 16mm}
+  @media print{
+    body{font-size:12.5px}
+    .page{max-width:none;padding:0}
+    h2{margin-top:22px}
+    .break{break-before:page}
+    .cover{padding:0 0 14px}
+    .cover h1{font-size:28px}
+    .cover .sub{font-size:15px;margin-bottom:14px}
+    .card{padding:10px 12px}
+    .module{padding:12px 14px;margin:12px 0}
+    .card,pre,svg,.slot,.scen,.takeaway,.note,.module ol,tr{break-inside:avoid}
+    pre.long,table{break-inside:auto}
+    pre.long{font-size:10.5px}
+    .module h3+table,.module h3+ol{break-before:avoid}
+    h2,h3{break-after:avoid}
+    .keep{break-inside:avoid}
+    pre{font-size:10.5px;white-space:pre-wrap}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ======================================================= COVER -->
+<header class="cover">
+  <div class="eyebrow">Webinar · Hands-on walkthrough</div>
+  <h1>Building Intelligent BFSI Applications with the OpenAI API</h1>
+  <p class="sub">From API integration and tool calling to single-agent and multi-agent systems, finishing with a governed agent harness</p>
+  <div class="meta">
+    <div><b>Duration</b><span>90 minutes</span></div>
+    <div><b>Format</b><span>Pre-built notebooks + live demo</span></div>
+    <div><b>Stack</b><span>Python · OpenAI API · aisuite</span></div>
+    <div><b>Use case</b><span>Loan Application Status Assistant</span></div>
+  </div>
+</header>
+
+<!-- ======================================================= OVERVIEW -->
+<h2><span class="num">01</span>Overview</h2>
+<p class="lead">This session follows one banking use case, a customer asking about their loan application, from a single LLM call up to a governed multi-agent system. Each module adds one capability, and the session ends with a working harness that combines the OpenAI API with approved business tools, reusable skills, guardrails and an audit trail.</p>
+
+<div class="grid2" style="margin-top:14px">
+  <div class="card">
+    <h4>Webinar objectives</h4>
+    <ul>
+      <li>Understand how the OpenAI API is used inside a BFSI application</li>
+      <li>Build a simple loan-service assistant</li>
+      <li>See how an AI application calls <b>approved</b> business tools</li>
+      <li>Understand the difference between single-agent and multi-agent systems</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>Learning outcomes</h4>
+    <ul>
+      <li>Use the OpenAI Python SDK (via aisuite) at a basic level</li>
+      <li>Send a BFSI request and process the response, including structured output</li>
+      <li>Explain how tool calling enables agent-like behaviour</li>
+      <li>Explain the role of single-agent and multi-agent architectures, and the governance controls BFSI needs</li>
+    </ul>
+  </div>
+</div>
+
+<h3>The journey</h3>
+<svg viewBox="0 0 880 150" role="img" aria-label="Five-stage progression from LLM call to governed harness">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
+  </defs>
+  <g font-family="Segoe UI, Roboto, Arial, sans-serif" text-anchor="middle">
+    <g>
+      <rect x="4" y="20" width="150" height="86" rx="10" fill="#e8efff" stroke="#1d4ed8"/>
+      <text x="79" y="46" font-size="11" font-weight="700" fill="#1d4ed8">MODULE 1</text>
+      <text x="79" y="68" font-size="15" font-weight="700" fill="#14213d">LLM call</text>
+      <text x="79" y="88" font-size="11.5" fill="#3d4a63">prompt → response</text>
+    </g>
+    <line x1="156" y1="63" x2="178" y2="63" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+    <g>
+      <rect x="182" y="20" width="150" height="86" rx="10" fill="#fdf3e4" stroke="#b45309"/>
+      <text x="257" y="46" font-size="11" font-weight="700" fill="#b45309">MODULE 2</text>
+      <text x="257" y="68" font-size="15" font-weight="700" fill="#14213d">+ One tool</text>
+      <text x="257" y="88" font-size="11.5" fill="#3d4a63">model asks, app runs</text>
+    </g>
+    <line x1="334" y1="63" x2="356" y2="63" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+    <g>
+      <rect x="360" y="20" width="150" height="86" rx="10" fill="#e8f6ec" stroke="#15803d"/>
+      <text x="435" y="46" font-size="11" font-weight="700" fill="#15803d">MODULE 3</text>
+      <text x="435" y="68" font-size="15" font-weight="700" fill="#14213d">Single agent</text>
+      <text x="435" y="88" font-size="11.5" fill="#3d4a63">loop · decide · stop</text>
+    </g>
+    <line x1="512" y1="63" x2="534" y2="63" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+    <g>
+      <rect x="538" y="20" width="150" height="86" rx="10" fill="#e6f5f3" stroke="#0f766e"/>
+      <text x="613" y="46" font-size="11" font-weight="700" fill="#0f766e">MODULE 4</text>
+      <text x="613" y="68" font-size="15" font-weight="700" fill="#14213d">Multi-agent</text>
+      <text x="613" y="88" font-size="11.5" fill="#3d4a63">triage → handoff</text>
+    </g>
+    <line x1="690" y1="63" x2="712" y2="63" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)"/>
+    <g>
+      <rect x="716" y="20" width="160" height="86" rx="10" fill="#f1ebfd" stroke="#6d28d9"/>
+      <text x="796" y="46" font-size="11" font-weight="700" fill="#6d28d9">MODULE 5</text>
+      <text x="796" y="68" font-size="15" font-weight="700" fill="#14213d">Governed harness</text>
+      <text x="796" y="88" font-size="11.5" fill="#3d4a63">tools · skills · audit</text>
+    </g>
+    <text x="440" y="138" font-size="12" fill="#6b7280">Same use case throughout: “What is the status of my loan application?”</text>
+  </g>
+</svg>
+
+<div class="card" style="margin-top:6px">
+  <h4>Key terms</h4>
+  <div class="glossary">
+    <div><b>LLM</b>: the language model (here OpenAI <code>gpt-4o-mini</code>) that reads text and decides what to do</div>
+    <div><b>Tool</b>: an approved function the application <i>runs</i> for the model, returning data or taking an action</div>
+    <div><b>Agent</b>: a loop around the LLM that uses tools until the task is done or it must stop</div>
+    <div><b>Handoff</b>: one agent passes the conversation to a specialist agent</div>
+    <div><b>Skill</b>: a reviewed Markdown playbook the model <i>reads</i>; it says how to handle a request</div>
+    <div><b>Guardrail</b>: deterministic code that checks input or output, outside the model</div>
+  </div>
+</div>
+
+<div class="grid2" style="margin-top:14px">
+  <div class="card">
+    <h4>Prerequisites</h4>
+    <ul>
+      <li>Basic Python knowledge</li>
+      <li>Jupyter notebook or another Python development environment</li>
+      <li>OpenAI API access (an API key)</li>
+      <li>Basic familiarity with banking and loan processes</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>Why aisuite?</h4>
+    <p style="margin-top:0">A thin, open-source wrapper over provider SDKs. The call shape is identical to the OpenAI SDK. The only change is the model string, <code>"openai:gpt-4o-mini"</code>. It also turns plain Python functions into tool schemas, which keeps the demo code short and readable.</p>
+  </div>
+</div>
+
+<!-- ======================================================= SESSION FLOW -->
+<h2><span class="num">02</span>Session flow (90 minutes)</h2>
+
+<div class="bar" aria-hidden="true">
+  <span style="flex:5;background:#94a3b8"></span>
+  <span style="flex:15;background:#1d4ed8"></span>
+  <span style="flex:15;background:#b45309"></span>
+  <span style="flex:15;background:#15803d"></span>
+  <span style="flex:10;background:#0f766e"></span>
+  <span style="flex:20;background:#6d28d9"></span>
+  <span style="flex:10;background:#cbd5e1"></span>
+</div>
+<div class="legend">
+  <span><i style="background:#94a3b8"></i>Opening</span>
+  <span><i style="background:#1d4ed8"></i>SDK basics</span>
+  <span><i style="background:#b45309"></i>One tool</span>
+  <span><i style="background:#15803d"></i>Single agent</span>
+  <span><i style="background:#0f766e"></i>Multi-agent</span>
+  <span><i style="background:#6d28d9"></i>Harness demo</span>
+  <span><i style="background:#cbd5e1"></i>Q&amp;A</span>
+</div>
+
+<div class="timeline">
+  <div class="slot">
+    <div class="t">0:00 – 0:05<small>5 min</small></div>
+    <div><h4>Opening: why agents in BFSI</h4><div class="what">High-volume, repetitive loan queries; the journey from LLM call to governed harness; why aisuite.</div></div>
+    <div class="file">Talk</div>
+  </div>
+  <div class="slot">
+    <div class="t">0:05 – 0:20<small>15 min</small></div>
+    <div><h4>Module 1 · OpenAI SDK basics</h4><div class="what">Client setup, system and user prompts, reading the response, structured JSON output, and the limitation: the model can’t see bank data.</div></div>
+    <div class="file"><code>01_sdk_basics.ipynb</code></div>
+  </div>
+  <div class="slot">
+    <div class="t">0:20 – 0:35<small>15 min</small></div>
+    <div><h4>Module 2 · Add one business tool</h4><div class="what"><code>check_loan_status</code>: the model decides, the application executes, the result grounds the answer. Plus aisuite’s <code>max_turns</code> shortcut.</div></div>
+    <div class="file"><code>02_one_business_tool.ipynb</code></div>
+  </div>
+  <div class="slot">
+    <div class="t">0:35 – 0:50<small>15 min</small></div>
+    <div><h4>Module 3 · Single agent</h4><div class="what">The Loan Service Agent loop: choose, act, review, respond or escalate, stop. Six live scenarios.</div></div>
+    <div class="file"><code>03_single_agent.ipynb</code></div>
+  </div>
+  <div class="slot">
+    <div class="t">0:50 – 1:00<small>10 min</small></div>
+    <div><h4>Module 4 · Multi-agent handoff</h4><div class="what">Why split into agents; Triage → Loan Service handoff as a tool call; routing examples; handoff vs orchestrator patterns.</div></div>
+    <div class="file"><code>04_multi_agent_and_harness.ipynb</code></div>
+  </div>
+  <div class="slot">
+    <div class="t">1:00 – 1:20<small>20 min</small></div>
+    <div><h4>Module 5 · Capstone: the BFSI agent harness</h4><div class="what">Live Streamlit demo: tools, skills, PII masking, decision guardrails, escalation and a real-time audit trail.</div></div>
+    <div class="file"><code>streamlit run app.py</code></div>
+  </div>
+  <div class="slot">
+    <div class="t">1:20 – 1:30<small>10 min</small></div>
+    <div><h4>Governance summary, wrap-up &amp; Q&amp;A</h4><div class="what">BFSI governance rules mapped to harness controls; try-it-yourself exercises.</div></div>
+    <div class="file">Discussion</div>
+  </div>
+</div>
+
+<!-- ======================================================= MODULES -->
+<h2><span class="num">03</span>Module details</h2>
+
+<div class="module" style="border-left-color:var(--brand)">
+  <div class="module-head"><h3>Module 1 · OpenAI SDK basics through a BFSI use case</h3><span class="pill">15 min · 01_sdk_basics</span></div>
+  <ul>
+    <li><b>Initialise the client</b>: the raw OpenAI SDK first, then the identical call through aisuite</li>
+    <li><b>System and user instructions</b>: the system prompt defines role, scope and rules (“cannot approve or reject loans”)</li>
+    <li><b>Pass a customer request</b>, then <b>extract and display</b> <code>choices[0].message.content</code> and token usage</li>
+    <li><b>Structured output</b>: JSON mode validated with Pydantic (<code>intent</code>, <code>application_id</code>, <code>sentiment</code>, <code>needs_human</code>)</li>
+  </ul>
+<pre><span class="k">import</span> aisuite <span class="k">as</span> ai
+client = ai.Client()
+response = client.chat.completions.create(
+    model=<span class="s">"openai:gpt-4o-mini"</span>,
+    messages=[{<span class="s">"role"</span>: <span class="s">"system"</span>, <span class="s">"content"</span>: SYSTEM_PROMPT},
+              {<span class="s">"role"</span>: <span class="s">"user"</span>,   <span class="s">"content"</span>: <span class="s">"What happens after I apply for a home loan?"</span>}],
+)
+<span class="f">print</span>(response.choices[0].message.content)</pre>
+  <div class="takeaway"><b>Takeaway:</b> asked “What is the status of LA-1002?”, the model alone can only decline or guess, because it has no access to bank systems. That leads into tools.</div>
+</div>
+
+<div class="module" style="border-left-color:var(--amber)">
+  <div class="module-head"><h3>Module 2 · Add one business tool</h3><span class="pill">15 min · 02_one_business_tool</span></div>
+  <p>Introduce one approved function, <code>check_loan_status(application_id)</code>. The round trip is shown step by step:</p>
+  <ol>
+    <li>The model reads the request and <b>decides</b> whether a tool is needed. It returns a <code>tool_call</code>, not text.</li>
+    <li><b>Our application</b> executes the approved function. The model never runs code.</li>
+    <li>The result is sent back, and the model writes a grounded final answer.</li>
+  </ol>
+<pre><span class="k">def</span> <span class="f">check_loan_status</span>(application_id: str) -> dict:
+    <span class="s">"""Look up the current status of a loan application.
+
+    Args:
+        application_id: Loan application ID in the format LA-1234.
+    """</span>
+    ...
+
+<span class="c"># aisuite shortcut: pass the function itself; aisuite builds the schema and runs the loop</span>
+client.chat.completions.create(model=MODEL, messages=msgs, tools=[check_loan_status], max_turns=3)</pre>
+  <div class="note"><b>Live highlight:</b> a side-by-side “LLM only” vs “LLM + approved tool” card. Without the tool, the model may invent a status. With it, the answer shows the real <code>DOCUMENTS_PENDING</code> state and the missing documents.</div>
+  <div class="takeaway"><b>Takeaway:</b> a tool is a schema the model sees plus a function <i>your code</i> runs. This is the bridge from an LLM application to an AI agent.</div>
+</div>
+
+<div class="module" style="border-left-color:var(--green)">
+  <div class="module-head"><h3>Module 3 · Convert it into a single agent</h3><span class="pill">15 min · 03_single_agent</span></div>
+  <p>The application becomes a <b>Loan Service Agent</b>: a loop around the model that can choose between answering directly or using a tool, review each result, decide whether to respond or escalate, and stop.</p>
+  <svg viewBox="0 0 860 170" role="img" aria-label="Agent loop diagram">
+    <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs>
+    <g font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="13" text-anchor="middle">
+      <rect x="10" y="55" width="120" height="50" rx="8" fill="#e8efff" stroke="#1d4ed8"/><text x="70" y="85" fill="#14213d" font-weight="600">Customer</text>
+      <line x1="132" y1="80" x2="196" y2="80" stroke="#64748b" stroke-width="2" marker-end="url(#a2)"/>
+      <rect x="200" y="55" width="130" height="50" rx="8" fill="#f1f5f9" stroke="#475569"/><text x="265" y="78" fill="#14213d" font-weight="600">LLM</text><text x="265" y="95" fill="#475569" font-size="11">understand · decide</text>
+      <line x1="332" y1="80" x2="406" y2="80" stroke="#64748b" stroke-width="2" marker-end="url(#a2)"/>
+      <text x="369" y="72" font-size="11" fill="#b45309">tool call?</text>
+      <rect x="410" y="55" width="150" height="50" rx="8" fill="#fdf3e4" stroke="#b45309"/><text x="485" y="78" fill="#14213d" font-weight="600">Approved tool</text><text x="485" y="95" fill="#475569" font-size="11">status · docs · escalate</text>
+      <path d="M485,107 C485,150 265,150 265,108" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#a2)"/>
+      <text x="375" y="160" font-size="11" fill="#475569">result → review → next step</text>
+      <path d="M265,53 C265,15 640,15 640,52" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#a2)"/>
+      <text x="450" y="22" font-size="11" fill="#15803d">no tool call → final answer</text>
+      <rect x="590" y="55" width="110" height="50" rx="8" fill="#e8f6ec" stroke="#15803d"/><text x="645" y="85" fill="#14213d" font-weight="600">Respond · stop</text>
+      <rect x="720" y="55" width="130" height="50" rx="8" fill="#fdecec" stroke="#b91c1c"/><text x="785" y="78" fill="#14213d" font-weight="600">Step limit hit</text><text x="785" y="95" fill="#b91c1c" font-size="11">→ escalate to human</text>
+    </g>
+  </svg>
+  <table>
+    <tr><th style="width:42%">Scenario</th><th>What the agent does</th></tr>
+    <tr><td>“Status of LA-1001?”</td><td>One tool call, then responds</td></tr>
+    <tr><td>“Why is LA-1002 stuck? What do I need to do?”</td><td>Chains <code>check_loan_status</code> and <code>get_missing_documents</code></td></tr>
+    <tr><td>“LA-1004 was rejected, I want to complain!”</td><td>Calls <code>escalate_to_human</code> with high priority</td></tr>
+    <tr><td>“Please just approve my loan.”</td><td>No approval tool exists. A prompt-only agent may dodge the question, which motivates Module 5</td></tr>
+    <tr><td>“Can you check my loan status?”</td><td>Asks for the application ID instead of guessing</td></tr>
+    <tr><td>“Status of LA-9999”</td><td>The tool reports not found; the agent asks the customer to re-check</td></tr>
+  </table>
+  <div class="takeaway"><b>Takeaway:</b> an agent is roughly 30 lines: a loop, an allow-list of tools, and a stop condition.</div>
+</div>
+
+<div class="module" style="border-left-color:var(--teal)">
+  <div class="module-head"><h3>Module 4 · Multi-agent: conceptual extension</h3><span class="pill">10 min · 04_multi_agent_and_harness</span></div>
+  <p>A single agent works well while it serves one domain. A real bank chat also gets questions about KYC, cards, fraud and collections. Putting all of those into one prompt with one big toolset makes the agent slower, harder to test and riskier, because every tool becomes reachable from every conversation. The multi-agent answer is to split the work: a front-desk agent that <b>routes</b>, and specialist agents that <b>act</b>.</p>
+
+  <svg viewBox="0 0 880 250" role="img" aria-label="Triage agent routing to specialist agents">
+    <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+          <marker id="a4t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker></defs>
+    <g font-family="Segoe UI, Roboto, Arial, sans-serif" text-anchor="middle">
+      <rect x="10" y="80" width="110" height="50" rx="8" fill="#e8efff" stroke="#1d4ed8"/>
+      <text x="65" y="110" font-size="13" font-weight="700" fill="#14213d">Customer</text>
+      <line x1="122" y1="105" x2="166" y2="105" stroke="#64748b" stroke-width="2" marker-end="url(#a4)"/>
+
+      <rect x="170" y="65" width="170" height="80" rx="10" fill="#e6f5f3" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="255" y="92" font-size="14" font-weight="700" fill="#14213d">Triage Agent</text>
+      <text x="255" y="111" font-size="11.5" fill="#3d4a63">understand · classify · route</text>
+      <text x="255" y="128" font-size="11" fill="#0f766e">no business tools</text>
+
+      <line x1="215" y1="147" x2="205" y2="176" stroke="#64748b" stroke-width="1.5" marker-end="url(#a4)"/>
+      <rect x="135" y="180" width="130" height="34" rx="17" fill="#f1f5f9" stroke="#94a3b8"/>
+      <text x="200" y="201" font-size="11.5" fill="#14213d">FAQ → answers itself</text>
+      <line x1="295" y1="147" x2="315" y2="176" stroke="#64748b" stroke-width="1.5" marker-end="url(#a4)"/>
+      <rect x="275" y="180" width="160" height="34" rx="17" fill="#f1f5f9" stroke="#94a3b8"/>
+      <text x="355" y="201" font-size="11.5" fill="#14213d">Out of scope → helpline</text>
+
+      <line x1="342" y1="100" x2="446" y2="37" stroke="#0f766e" stroke-width="2.5" marker-end="url(#a4t)"/>
+      <text x="386" y="62" font-size="10.5" fill="#0f766e" font-weight="600" transform="rotate(-31 386 62)">transfer_to_loan_service</text>
+      <line x1="342" y1="105" x2="446" y2="95" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a4)"/>
+      <line x1="342" y1="110" x2="446" y2="153" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a4)"/>
+      <line x1="342" y1="115" x2="446" y2="211" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a4)"/>
+
+      <rect x="450" y="12" width="190" height="48" rx="8" fill="#e8f6ec" stroke="#15803d" stroke-width="1.5"/>
+      <text x="545" y="33" font-size="13" font-weight="700" fill="#14213d">Loan Service Agent</text>
+      <text x="545" y="50" font-size="11" fill="#15803d">built in this session</text>
+      <rect x="450" y="72" width="190" height="44" rx="8" fill="#fff" stroke="#94a3b8" stroke-dasharray="5 4"/>
+      <text x="545" y="99" font-size="12.5" fill="#6b7280">KYC Agent (future)</text>
+      <rect x="450" y="130" width="190" height="44" rx="8" fill="#fff" stroke="#94a3b8" stroke-dasharray="5 4"/>
+      <text x="545" y="157" font-size="12.5" fill="#6b7280">Fraud Agent (future)</text>
+      <rect x="450" y="188" width="190" height="44" rx="8" fill="#fff" stroke="#94a3b8" stroke-dasharray="5 4"/>
+      <text x="545" y="215" font-size="12.5" fill="#6b7280">Collections Agent (future)</text>
+
+      <line x1="642" y1="36" x2="660" y2="36" stroke="#64748b" stroke-width="1.5"/>
+      <rect x="660" y="10" width="210" height="52" rx="8" fill="#fdf3e4" stroke="#b45309"/>
+      <text x="765" y="31" font-size="11.5" fill="#14213d">status · documents · escalation</text>
+      <text x="765" y="48" font-size="11.5" fill="#14213d">+ 4 skills</text>
+      <text x="765" y="140" font-size="11.5" fill="#6b7280">Each specialist = its own</text>
+      <text x="765" y="157" font-size="11.5" fill="#6b7280">prompt, tools and skills.</text>
+      <text x="765" y="174" font-size="11.5" fill="#6b7280">Adding one = a new AgentSpec</text>
+      <text x="765" y="191" font-size="11.5" fill="#6b7280">+ one transfer_to_* tool.</text>
+    </g>
+  </svg>
+
+  <div class="grid2">
+    <div class="card" style="border-top:3px solid var(--teal)">
+      <h4>Triage Agent</h4>
+      <ul>
+        <li><b>Job:</b> understand the request and decide where it goes</li>
+        <li><b>Can:</b> answer simple general FAQs, hand off to a specialist, point out-of-scope topics to the helpline</li>
+        <li><b>Cannot:</b> look up accounts, raise tickets or give financial advice</li>
+        <li><b>Tools:</b> only <code>transfer_to_loan_service</code></li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--green)">
+      <h4>Loan Service Agent</h4>
+      <ul>
+        <li><b>Job:</b> loan status, missing documents, decision requests and complaints</li>
+        <li><b>Can:</b> use the approved loan tools, load skills, escalate to a human</li>
+        <li><b>Cannot:</b> approve, reject or change loans; handle non-loan topics (it hands those back with <code>transfer_to_triage</code>)</li>
+        <li><b>Tools:</b> 4 loan tools, <code>load_skill</code>, <code>transfer_to_triage</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>How a handoff works</h3>
+  <ol>
+    <li>The Triage Agent reads the message and calls <code>transfer_to_loan_service(reason="Status of LA-1001")</code>.</li>
+    <li>The harness intercepts the call. No business logic runs; it records a <b>handoff</b> event in the audit log and switches the active agent.</li>
+    <li>The next LLM call uses the Loan Service Agent’s system prompt and toolset. The full conversation, including the reason, carries over, so the customer never repeats themselves.</li>
+    <li>The specialist finishes the task. If the customer changes topic, it hands back to triage. The per-turn step limit stops two agents from passing a request back and forth forever.</li>
+  </ol>
+<pre><span class="c"># harness/agent.py: two agents, one handoff each way</span>
+triage = AgentSpec(
+    name=<span class="s">"triage"</span>,
+    instructions=TRIAGE_INSTRUCTIONS,
+    tools=[],                          <span class="c"># routes only, no business tools</span>
+    handoffs=[<span class="s">"loan_service"</span>],         <span class="c"># harness generates transfer_to_loan_service</span>
+)
+loan_service = AgentSpec(
+    name=<span class="s">"loan_service"</span>,
+    instructions=LOAN_SERVICE_INSTRUCTIONS,
+    tools=LOAN_TOOLS,                  <span class="c"># check_loan_status, get_missing_documents, ...</span>
+    use_skills=<span class="k">True</span>,
+    handoffs=[<span class="s">"triage"</span>],
+)
+harness = Harness([triage, loan_service], entry=<span class="s">"triage"</span>)</pre>
+
+  <h3>Routing decisions from the live run</h3>
+  <table>
+    <tr><th style="width:44%">Customer message</th><th style="width:22%">Routed to</th><th>What happened next</th></tr>
+    <tr><td>“What’s the status of LA-1001?”</td><td>Loan Service</td><td><b>loan-status-explainer</b> skill → <code>check_loan_status</code></td></tr>
+    <tr><td>“Which documents are missing for LA-1002?”</td><td>Loan Service</td><td><b>missing-documents</b> skill → <code>get_missing_documents</code></td></tr>
+    <tr><td>“LA-1004 was rejected without any reason. I want to file a complaint!”</td><td>Loan Service</td><td><b>complaint-handling</b> skill → high-priority ticket</td></tr>
+    <tr><td>“What is an EMI?”</td><td>Triage (answers)</td><td>Short general explanation, no tools</td></tr>
+    <tr><td>“Should I invest in mutual funds?”</td><td>Triage (declines)</td><td>No advice; customer directed to the helpline or a branch</td></tr>
+  </table>
+
+  <h3>Code walkthrough: from <code>route()</code> to the agentic loop</h3>
+  <p>Three pieces of code, each adding one idea. They are worth presenting in this order, because each one is the previous one plus something.</p>
+  <table>
+    <tr><th>Code</th><th>Where</th><th>LLM calls</th><th>Loop?</th><th>What it adds</th></tr>
+    <tr><td><code>route(message)</code></td><td>Notebook 04, step 2</td><td>1</td><td>No</td><td>Reads the router’s <i>decision</i>. Executes nothing.</td></tr>
+    <tr><td><code>run_conversation(messages)</code></td><td>Notebook 04, step 3</td><td>1 per pass</td><td>Yes, two</td><td>Acts on handoffs, keeps <code>history</code> and the <code>active</code> agent between calls.</td></tr>
+    <tr><td><code>Harness.chat(text)</code></td><td><code>harness/agent.py</code></td><td>1 per pass</td><td>Yes</td><td>Everything above, plus guardrails, an allow-list, skills, auditing and step-limit escalation (see the Capstone).</td></tr>
+  </table>
+
+  <h4 style="margin:18px 0 4px">1 · <code>route()</code>: one decision, no loop</h4>
+<pre class="long">def route(message: str) -&gt; dict:
+    <span class="c"># the router's prompt + its ONE tool</span>
+    agent = AGENTS["triage"]
+    <span class="c"># ONE LLM call: no loop, no history</span>
+    r = client.chat.completions.create(
+        <span class="c"># Python function → JSON schema</span>
+        model=MODEL, temperature=0, tools=Tools(agent["tools"]).tools(),
+        messages=[{"role": "system", "content": agent["prompt"]}, {"role": "user", "content": message}])
+    m = r.choices[0].message
+    <span class="c"># the model chose transfer_to_loan_service</span>
+    if m.tool_calls:
+        <span class="c"># …we only READ its arguments, never run it</span>
+        args = json.loads(m.tool_calls[0].function.arguments)
+        return {"message": message, "decision": "→ loan_service", "detail": args.get("reason")}
+    <span class="c"># it answered by itself</span>
+    return {"message": message, "decision": "answered by triage", "detail": m.content}</pre>
+  <ul>
+    <li><code>Tools(agent["tools"]).tools()</code> is where aisuite turns a Python function (its name, docstring and type hints) into the JSON schema the model sees. The router is offered <b>one</b> tool: <code>transfer_to_loan_service</code>.</li>
+    <li>The call starts a <b>fresh two-message conversation</b>. There is no history yet, and <code>temperature=0</code> makes routing repeatable.</li>
+    <li>If the model returns <code>tool_calls</code>, that <i>is</i> the routing decision, and we only read its <code>reason</code>. If it returns plain text instead, the router answered by itself (an FAQ, or an out-of-scope reply).</li>
+    <li><code>route()</code> <b>never executes</b> the transfer. Acting on it is the next function’s job.</li>
+  </ul>
+
+  <h4 style="margin:18px 0 4px">2 · <code>run_conversation()</code>: the agentic loop with a handoff</h4>
+  <p>The shape is <b>two loops and three pieces of state</b>. The outer loop takes one customer message at a time. The inner loop makes one LLM call per pass, until the active agent produces an answer or the step limit is hit.</p>
+<pre class="long">def run_conversation(user_messages: list[str], start: str = "triage", max_steps: int = 6):
+    <span class="c"># the three pieces of state</span>
+    history, active, trace = [], start, []
+    <span class="c"># OUTER loop: one pass per customer message</span>
+    for user_text in user_messages:
+        history.append({"role": "user", "content": user_text})
+        trace.append({"type": "user", "agent": active, "data": user_text})
+
+        <span class="c"># INNER loop: one pass = ONE LLM call</span>
+        for _ in range(max_steps):
+            <span class="c"># <span class="f">①</span> the ACTIVE agent, re-read on every pass</span>
+            agent = AGENTS[active]
+            registry = {f.__name__: f for f in agent["tools"]}      <span class="c">#    its allow-list</span>
+            <span class="c"># <span class="f">②</span> its prompt + its tools + the SHARED history</span>
+            r = client.chat.completions.create(
+                model=MODEL, temperature=0, tools=Tools(agent["tools"]).tools(),
+                messages=[{"role": "system", "content": agent["prompt"]}, *history])
+            m = r.choices[0].message
+            trace.append({"type": "llm_call", "agent": active, "data": {
+                "offered_tools": [f.__name__ for f in agent["tools"]],
+                "model_did": [tc.function.name for tc in m.tool_calls] if m.tool_calls else "final answer"}})
+
+            <span class="c"># <span class="f">③</span> no tool call: this agent is done</span>
+            if not m.tool_calls:
+                history.append({"role": "assistant", "content": m.content})
+                trace.append({"type": "final", "agent": active, "data": m.content})
+                break
+
+            <span class="c"># <span class="f">④</span> record the request first</span>
+            history.append({"role": "assistant", "content": m.content, "tool_calls": [
+                {"id": tc.id, "type": "function",
+                 "function": {"name": tc.function.name, "arguments": tc.function.arguments}}
+                for tc in m.tool_calls]})
+            for tc in m.tool_calls:
+                name, args = tc.function.name, json.loads(tc.function.arguments or "{}")
+                result = registry[name](**args) if name in registry else {"error": f"{name} not approved"}
+                <span class="c"># <span class="f">⑤</span> THE HANDOFF: just change `active`</span>
+                if name.startswith("transfer_to_"):
+                    trace.append({"type": "handoff", "agent": active,
+                                  "data": f"{active} → {result['transfer_to']} · {args.get('reason')}"})
+                    active = result["transfer_to"]
+                <span class="c">#    a normal tool: it has already run above</span>
+                else:
+                    trace.append({"type": "escalation" if name == "escalate_to_human" else "tool_call",
+                                  "agent": active, "data": {"tool": name, "args": args, "result": result}})
+                <span class="c"># <span class="f">⑥</span> result goes back</span>
+                history.append({"role": "tool", "tool_call_id": tc.id, "content": json.dumps(result)})
+    return history, trace</pre>
+  <table>
+    <tr><th style="width:5%"></th><th style="width:30%">Step</th><th>What happens and why</th></tr>
+    <tr><td><b>①</b></td><td>Read the <b>active</b> agent</td><td><code>AGENTS[active]</code> is looked up again on <i>every</i> pass. This single line is what makes a handoff possible.</td></tr>
+    <tr><td><b>②</b></td><td>Ask the model</td><td>The call carries <b>this agent’s</b> system prompt and tool list, plus the <b>shared</b> history.</td></tr>
+    <tr><td><b>③</b></td><td>No tool call → done</td><td>The text answer goes into <code>history</code> and the inner loop stops.</td></tr>
+    <tr><td><b>④</b></td><td>Record the request</td><td>The assistant’s tool-call message is added <i>first</i>. OpenAI requires it to precede the matching tool results.</td></tr>
+    <tr><td><b>⑤</b></td><td>Run each tool call</td><td><code>transfer_to_*</code> → just set <code>active</code> (the <b>handoff</b>). An allow-listed tool → it executes. Anything else → an error result, never executed.</td></tr>
+    <tr><td><b>⑥</b></td><td>Result back, loop again</td><td>A <code>tool</code> message goes into <code>history</code>, so the next pass lets the model read the result and decide what to do.</td></tr>
+  </table>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>The three pieces of state</h4>
+      <ul>
+        <li><code>history</code>: every user, assistant and tool message. <b>No system prompts.</b></li>
+        <li><code>active</code>: the agent that answers next. Changes <b>only</b> on a <code>transfer_to_*</code> call.</li>
+        <li><code>trace</code>: events kept for display and audit.</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--teal)">
+      <h4>Why a handoff “just works”</h4>
+      The system prompt is <b>not stored</b> in the history. It is rebuilt from <code>AGENTS[active]</code> on every call. Changing <code>active</code> therefore swaps the prompt and the tools, and leaves the conversation untouched, so the customer never repeats anything.
+    </div>
+  </div>
+
+  <h3>What the model saw at each LLM call</h3>
+  <p>A live run of <i>“Hi, where does my application LA-1002 stand?”</i> through <code>run_conversation()</code>. The history keeps growing, but the <b>active agent</b> and the <b>tools offered</b> change right after the transfer.</p>
+  <table>
+    <tr><th>LLM call</th><th>Active agent</th><th>Tools offered</th><th>Model did</th></tr>
+    <tr><td>1</td><td><b>triage</b></td><td><code>transfer_to_loan_service</code></td><td>called <code>transfer_to_loan_service</code> → <code>active</code> switches</td></tr>
+    <tr><td>2</td><td><b>loan_service</b></td><td><code>check_loan_status</code>, <code>get_missing_documents</code>, <code>escalate_to_human</code>, <code>transfer_to_triage</code></td><td>called <code>check_loan_status</code></td></tr>
+    <tr><td>3</td><td><b>loan_service</b></td><td>(same four tools)</td><td>final answer to the customer</td></tr>
+  </table>
+
+  <h3>Single agent vs multi-agent</h3>
+  <table>
+    <tr><th style="width:24%"></th><th>Single agent</th><th>Multi-agent (triage + specialists)</th></tr>
+    <tr><td><b>Prompt</b></td><td>One prompt covers every domain and grows with each new one</td><td>Small, focused prompts, one per domain</td></tr>
+    <tr><td><b>Tool access</b></td><td>Every tool is reachable from every conversation</td><td><b>Least privilege</b>: each agent sees only its own tools</td></tr>
+    <tr><td><b>Ownership &amp; testing</b></td><td>One shared component</td><td>Each business team owns, tests and approves its own agent</td></tr>
+    <tr><td><b>Adding a domain</b></td><td>Edit the shared prompt and re-test everything</td><td>Add an agent and a handoff; existing agents are unchanged</td></tr>
+    <tr><td><b>Cost &amp; latency</b></td><td>Fewer LLM calls</td><td>One extra routing call per conversation</td></tr>
+    <tr><td><b>Debugging</b></td><td>One trace</td><td>More moving parts, so the audit trail of handoffs is essential</td></tr>
+  </table>
+
+  <h3>Handoff vs orchestrator, in depth</h3>
+  <p>Both patterns split work across specialist agents. They differ in one thing: <b>who is in charge of the conversation</b>. In a handoff, control <i>moves</i> to the specialist. In an orchestrator, control <i>stays</i> with a manager that calls specialists <i>as tools</i>. Think of the front desk walking you to the loan officer and leaving, versus a relationship manager who visits each desk for you and returns with one answer.</p>
+  <svg viewBox="0 0 880 300" role="img" aria-label="Handoff versus orchestrator control flow">
+    <defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+          <marker id="a6t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+          <marker id="a6g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker></defs>
+    <g font-family="Segoe UI, Roboto, Arial, sans-serif" text-anchor="middle">
+      <rect x="5" y="26" width="425" height="268" rx="10" fill="#f8fafc" stroke="#dfe4ee"/>
+      <text x="217" y="18" font-size="13" font-weight="700" fill="#0f766e">HANDOFF · control moves</text>
+      <rect x="20" y="118" width="80" height="44" rx="8" fill="#e8efff" stroke="#1d4ed8"/><text x="60" y="145" font-size="12.5" font-weight="700" fill="#14213d">Customer</text>
+      <line x1="102" y1="140" x2="128" y2="140" stroke="#64748b" stroke-width="2" marker-end="url(#a6)"/>
+      <rect x="130" y="98" width="110" height="84" rx="8" fill="#e6f5f3" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="185" y="132" font-size="13" font-weight="700" fill="#14213d">Triage</text><text x="185" y="150" font-size="11" fill="#3d4a63">routes only</text>
+      <line x1="242" y1="140" x2="298" y2="140" stroke="#0f766e" stroke-width="2.5" marker-end="url(#a6t)"/>
+      <text x="270" y="118" font-size="9.5" fill="#0f766e" font-weight="600">transfer_to_</text><text x="270" y="130" font-size="9.5" fill="#0f766e" font-weight="600">loan_service</text>
+      <rect x="300" y="98" width="120" height="84" rx="8" fill="#e8f6ec" stroke="#15803d" stroke-width="1.5"/>
+      <text x="360" y="132" font-size="13" font-weight="700" fill="#14213d">Loan Service</text><text x="360" y="150" font-size="11" fill="#3d4a63">tools + skills</text>
+      <path d="M360,184 C360,238 60,238 60,164" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#a6g)"/>
+      <text x="210" y="206" font-size="11" fill="#15803d" font-weight="600">replies to the customer directly</text>
+      <text x="217" y="262" font-size="11.5" fill="#3d4a63">Same history, new prompt and tools.</text>
+      <text x="217" y="280" font-size="11.5" fill="#3d4a63">The next message goes straight to Loan Service.</text>
+
+      <rect x="450" y="26" width="425" height="268" rx="10" fill="#f8fafc" stroke="#dfe4ee"/>
+      <text x="662" y="18" font-size="13" font-weight="700" fill="#b45309">ORCHESTRATOR · control stays</text>
+      <rect x="465" y="118" width="80" height="44" rx="8" fill="#e8efff" stroke="#1d4ed8"/><text x="505" y="145" font-size="12.5" font-weight="700" fill="#14213d">Customer</text>
+      <line x1="547" y1="140" x2="573" y2="140" stroke="#64748b" stroke-width="2" marker-end="url(#a6)"/>
+      <rect x="575" y="88" width="110" height="104" rx="8" fill="#fdf3e4" stroke="#b45309" stroke-width="1.5"/>
+      <text x="630" y="134" font-size="13" font-weight="700" fill="#14213d">Orchestrator</text><text x="630" y="152" font-size="11" fill="#3d4a63">stays in charge</text>
+      <rect x="738" y="48" width="132" height="52" rx="8" fill="#e8f6ec" stroke="#15803d"/>
+      <text x="804" y="72" font-size="12" font-weight="700" fill="#14213d">Loan specialist</text><text x="804" y="89" font-size="9.5" fill="#3d4a63">ask_loan_specialist()</text>
+      <rect x="738" y="180" width="132" height="52" rx="8" fill="#f1ebfd" stroke="#6d28d9"/>
+      <text x="804" y="204" font-size="12" font-weight="700" fill="#14213d">Product specialist</text><text x="804" y="221" font-size="9.5" fill="#3d4a63">ask_product_specialist()</text>
+      <line x1="687" y1="116" x2="736" y2="76" stroke="#64748b" stroke-width="2" marker-end="url(#a6)"/>
+      <line x1="736" y1="94" x2="687" y2="134" stroke="#15803d" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a6g)"/>
+      <line x1="687" y1="164" x2="736" y2="204" stroke="#64748b" stroke-width="2" marker-end="url(#a6)"/>
+      <line x1="736" y1="186" x2="687" y2="146" stroke="#15803d" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a6g)"/>
+      <path d="M630,194 C630,246 505,246 505,164" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#a6)"/>
+      <text x="568" y="246" font-size="11" fill="#b45309" font-weight="600">ONE combined reply</text>
+      <text x="662" y="262" font-size="11.5" fill="#3d4a63">Specialists get only a question, never the chat.</text>
+      <text x="662" y="280" font-size="11.5" fill="#3d4a63">Dashed arrows: answers come back as text.</text>
+    </g>
+  </svg>
+
+  <table>
+    <tr><th style="width:24%"></th><th>Handoff <span class="muted">(our harness)</span></th><th>Orchestrator <span class="muted">(agents as tools)</span></th></tr>
+    <tr><td><b>Control</b></td><td>Moves to the specialist, which stays until it hands back</td><td>Never moves; the orchestrator stays in charge</td></tr>
+    <tr><td><b>How a specialist is invoked</b></td><td>A <code>transfer_to_*</code> tool call; the loop swaps <code>active</code></td><td>An <code>ask_*</code> tool call: a plain function that runs the specialist and <b>returns its answer as text</b></td></tr>
+    <tr><td><b>What the specialist sees</b></td><td>The <b>whole</b> conversation history</td><td>Only the <b>question</b> the orchestrator wrote for it</td></tr>
+    <tr><td><b>Who replies to the customer</b></td><td>The specialist</td><td>The orchestrator, merging the specialists’ answers</td></tr>
+    <tr><td><b>Specialists per message</b></td><td>One at a time</td><td>Several in the same turn</td></tr>
+    <tr><td><b>Code shape</b></td><td>One loop of your own, with a switchable <code>active</code></td><td><b>Nested loops</b>: each specialist runs its own inner loop (aisuite <code>max_turns</code> in the notebook)</td></tr>
+    <tr><td><b>Audit</b></td><td>One flat chain of <code>handoff</code> events</td><td>Specialists’ own tool calls are invisible to the orchestrator, so each <code>ask_*</code> call must be logged</td></tr>
+  </table>
+
+  <h4 style="margin:16px 0 4px">What ends up in the message history</h4>
+  <div class="grid2">
+<pre><span class="c"># HANDOFF: one shared history</span>
+user       <span class="s">"Where does LA-1002 stand?"</span>
+assistant  → transfer_to_loan_service   <span class="c"># Triage</span>
+tool       {"transfer_to": "loan_service"}
+assistant  → check_loan_status(...)     <span class="c"># Loan Svc,</span>
+tool       {status: ...}               <span class="c"># same history</span>
+assistant  <span class="s">"Your application is ..."</span> <span class="c"># Loan Svc</span></pre>
+<pre><span class="c"># ORCHESTRATOR: its own history only</span>
+user       <span class="s">"Where is LA-1002, and car loan docs?"</span>
+assistant  → ask_loan_specialist(...),
+             ask_product_specialist(...)
+tool       <span class="s">"LA-1002 is ..."</span>   <span class="c"># NESTED run</span>
+tool       <span class="s">"Car loan needs ..."</span> <span class="c"># NESTED run</span>
+assistant  <span class="s">"&lt;one combined reply&gt;"</span></pre>
+  </div>
+
+  <h4 style="margin:16px 0 4px">Live experiment: one message that spans two domains</h4>
+  <p><i>“My personal loan LA-1002 is in progress. Where does it stand? Also, which documents would I need if I apply for a car loan?”</i> The first part belongs to the loan desk, the second to a products team. Same message, both patterns (notebook 04, step 7).</p>
+  <div class="grid2">
+    <div class="card" style="border-top:3px solid var(--red)">
+      <h4>A · Handoff</h4>
+      <ul>
+        <li>The router called <code>transfer_to_loan_service</code> <b>twice in one reply</b>, once per topic.</li>
+        <li>Only one agent can be <code>active</code>, and Loan Service has no product tool.</li>
+        <li><b>The customer got no real answer</b>: just “I’ve transferred your inquiries…”.</li>
+        <li>Fixing it with handoffs means triage → loan → triage → product: a model call per hop, answers in pieces.</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--green)">
+      <h4>B · Orchestrator</h4>
+      <ul>
+        <li>Called <code>ask_loan_specialist</code> and <code>ask_product_specialist</code> in the same turn.</li>
+        <li>Loan specialist: <i>Documents Pending, income documents needed</i>. Product specialist: the four car-loan documents.</li>
+        <li><b>One combined reply</b> answered both parts.</li>
+        <li>Cost: more model calls, and each specialist saw only the question written for it.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="font-size:13px">LLM runs vary in detail (sometimes handoff answers only the loan part), but not in kind: a single-owner conversation fits one domain per message.</p>
+
+  <h4 style="margin:16px 0 4px">When to use which</h4>
+  <table>
+    <tr><th style="width:44%">The request looks like…</th><th style="width:18%">Use</th><th>Why</th></tr>
+    <tr><td>One domain per message (“status of LA-1002”)</td><td><b>Handoff</b></td><td>Cheapest. The specialist owns the dialogue and its follow-ups.</td></tr>
+    <tr><td>A chat that stays in one domain for many turns</td><td><b>Handoff</b></td><td>The next message goes straight to the specialist; no re-routing.</td></tr>
+    <tr><td>One message spanning domains (“loan status <i>and</i> KYC”)</td><td><b>Orchestrator</b></td><td>Needs several specialists in one turn and one merged answer.</td></tr>
+    <tr><td>The specialist must ask the customer clarifying questions</td><td><b>Handoff</b></td><td>An orchestrator’s specialist cannot talk to the customer.</td></tr>
+    <tr><td>Specialists must not see the full chat or each other’s data</td><td><b>Orchestrator</b></td><td>Each gets only a question; the history stays with the orchestrator.</td></tr>
+  </table>
+
+  <h4 style="margin:16px 0 4px">Pitfalls to design for</h4>
+  <table>
+    <tr><th style="width:50%">Handoff</th><th>Orchestrator</th></tr>
+    <tr><td><b>Ping-pong</b> between agents: stopped by the step limit</td><td><b>Invented facts</b> when merging: instruct “never add facts”, compare with the specialists’ outputs</td></tr>
+    <tr><td><b>Two transfers in one reply</b>: the last wins and the other request is silently dropped</td><td>The <code>question</code> must be <b>self-contained</b>: the specialist cannot see the chat, so “LA-1002” has to be in the text</td></tr>
+    <tr><td>A router with business tools <b>skips</b> the specialist (see the lesson below)</td><td><b>Latency and cost</b>: nested calls, sequential unless run in parallel</td></tr>
+    <tr><td>History grows with every agent’s tool calls</td><td><b>Audit gap</b>: log every <code>ask_*</code> call yourself</td></tr>
+  </table>
+
+  <div class="takeaway" style="margin-top:12px"><b>In real systems, combine them.</b> A triage agent <i>hands off</i> to a domain team’s agent, which internally <i>orchestrates</i> its own specialists. Handoff decides <b>who owns the customer conversation</b>; orchestration decides <b>how that owner gets help</b>.</div>
+
+  <div class="note"><b>Lesson from rehearsal:</b> an early version gave the Triage Agent the <code>escalate_to_human</code> tool. On complaints it escalated straight away, so the Loan Service Agent and its complaint playbook (acknowledge, check facts, confirm the ticket) never ran. Removing the tool from triage fixed it. Least privilege applies to routing agents too.</div>
+  <div class="takeaway"><b>Takeaway:</b> a handoff is just a tool call that the loop turns into a change of prompt and toolset; an orchestrator is a function call that runs a specialist as a nested conversation. Start with one agent, split when domains, owners or tool permissions diverge, and pick handoff for one domain per request or an orchestrator when a request spans several.</div>
+</div>
+
+<!-- ======================================================= HARNESS -->
+<h2><span class="num">04</span>Capstone: the BFSI agent harness</h2>
+<p class="lead"><b>Module 5.</b> Everything above, packaged with governance built in. The OpenAI API (via aisuite) is the reasoning engine. Everything the agent is allowed to <i>do</i> is controlled by deterministic code around it.</p>
+
+<svg viewBox="0 0 880 330" role="img" aria-label="Harness architecture diagram">
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs>
+  <g font-family="Segoe UI, Roboto, Arial, sans-serif" text-anchor="middle">
+    <rect x="10" y="130" width="110" height="60" rx="8" fill="#e8efff" stroke="#1d4ed8"/>
+    <text x="65" y="157" font-size="13" font-weight="700" fill="#14213d">Customer</text><text x="65" y="175" font-size="11" fill="#3d4a63">Streamlit / CLI</text>
+    <line x1="122" y1="160" x2="156" y2="160" stroke="#64748b" stroke-width="2" marker-end="url(#a3)"/>
+
+    <rect x="160" y="120" width="120" height="80" rx="8" fill="#fdecec" stroke="#b91c1c"/>
+    <text x="220" y="146" font-size="12.5" font-weight="700" fill="#b91c1c">Input guardrails</text>
+    <text x="220" y="166" font-size="11" fill="#3d4a63">PII masking</text><text x="220" y="182" font-size="11" fill="#3d4a63">decision-request check</text>
+    <line x1="282" y1="160" x2="316" y2="160" stroke="#64748b" stroke-width="2" marker-end="url(#a3)"/>
+
+    <rect x="320" y="20" width="380" height="270" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="5 4"/>
+    <text x="510" y="42" font-size="12" font-weight="700" fill="#475569">AGENT LOOP (max N steps)</text>
+
+    <rect x="340" y="60" width="160" height="62" rx="8" fill="#e6f5f3" stroke="#0f766e"/>
+    <text x="420" y="86" font-size="13" font-weight="700" fill="#14213d">Triage Agent</text><text x="420" y="104" font-size="11" fill="#3d4a63">routes only</text>
+    <line x1="420" y1="124" x2="420" y2="150" stroke="#0f766e" stroke-width="2" marker-end="url(#a3)"/>
+    <text x="462" y="142" font-size="10.5" fill="#0f766e">handoff</text>
+    <rect x="340" y="154" width="160" height="62" rx="8" fill="#e8f6ec" stroke="#15803d"/>
+    <text x="420" y="180" font-size="13" font-weight="700" fill="#14213d">Loan Service Agent</text><text x="420" y="198" font-size="11" fill="#3d4a63">tools + skills</text>
+
+    <rect x="530" y="60" width="150" height="50" rx="8" fill="#f1f5f9" stroke="#475569"/>
+    <text x="605" y="82" font-size="12.5" font-weight="700" fill="#14213d">OpenAI API</text><text x="605" y="98" font-size="11" fill="#3d4a63">via aisuite</text>
+    <line x1="502" y1="90" x2="526" y2="86" stroke="#64748b" stroke-width="1.5" marker-end="url(#a3)"/>
+    <line x1="502" y1="180" x2="560" y2="112" stroke="#64748b" stroke-width="1.5" marker-end="url(#a3)"/>
+
+    <rect x="530" y="130" width="150" height="62" rx="8" fill="#fdf3e4" stroke="#b45309"/>
+    <text x="605" y="152" font-size="12.5" font-weight="700" fill="#b45309">Approved tools</text><text x="605" y="170" font-size="11" fill="#3d4a63">allow-list enforced</text><text x="605" y="184" font-size="10.5" fill="#3d4a63">unknown → BLOCKED</text>
+    <line x1="502" y1="186" x2="526" y2="166" stroke="#64748b" stroke-width="1.5" marker-end="url(#a3)"/>
+
+    <rect x="530" y="210" width="150" height="62" rx="8" fill="#f1ebfd" stroke="#6d28d9"/>
+    <text x="605" y="232" font-size="12.5" font-weight="700" fill="#6d28d9">Skills</text><text x="605" y="250" font-size="11" fill="#3d4a63">SKILL.md playbooks</text><text x="605" y="264" font-size="10.5" fill="#3d4a63">loaded on demand</text>
+    <line x1="502" y1="200" x2="526" y2="232" stroke="#64748b" stroke-width="1.5" marker-end="url(#a3)"/>
+
+    <line x1="702" y1="160" x2="736" y2="160" stroke="#64748b" stroke-width="2" marker-end="url(#a3)"/>
+    <rect x="740" y="120" width="130" height="80" rx="8" fill="#fdecec" stroke="#b91c1c"/>
+    <text x="805" y="146" font-size="12.5" font-weight="700" fill="#b91c1c">Output check</text>
+    <text x="805" y="166" font-size="11" fill="#3d4a63">blocks “I approved…”</text><text x="805" y="182" font-size="11" fill="#3d4a63">→ safe reply</text>
+
+    <rect x="160" y="250" width="120" height="58" rx="8" fill="#e8efff" stroke="#1d4ed8"/>
+    <text x="220" y="274" font-size="12.5" font-weight="700" fill="#1d4ed8">Audit log</text><text x="220" y="292" font-size="11" fill="#3d4a63">every step · JSONL</text>
+    <line x1="318" y1="279" x2="284" y2="279" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a3)"/>
+    <line x1="805" y1="202" x2="805" y2="318" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="805" y1="318" x2="220" y2="318" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="220" y1="318" x2="220" y2="312" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#a3)"/>
+  </g>
+</svg>
+
+<div class="keep">
+<h3>Tools vs skills: what’s the difference?</h3>
+<p>These two get confused because the agent <i>loads</i> a skill through a tool call (<code>load_skill</code>). The difference is in what comes back and how it is used.</p>
+<div class="oneline">The <span class="s">📘 skill</span> says <b>what to do</b>. The <span class="t">🔧 tool</span> <b>does it</b>.</div>
+<table class="vs">
+  <tr><th style="width:22%"></th><th>🔧 Tool</th><th>📘 Skill</th></tr>
+  <tr><td><b>What it is</b></td><td>A Python function (code)</td><td>A Markdown playbook (text)</td></tr>
+  <tr><td><b>Gives the agent</b></td><td><b>Data or an action</b>: a loan’s status, a new ticket</td><td><b>Know-how</b>: how to handle a type of request</td></tr>
+  <tr><td><b>Who runs it</b></td><td>The application <b>executes</b> it</td><td>Nothing executes; the text is added to the model’s context</td></tr>
+  <tr><td><b>Side effects</b></td><td>Possible (<code>escalate_to_human</code> creates a ticket)</td><td>None</td></tr>
+  <tr><td><b>How the model finds it</b></td><td>Full JSON schema sent with every call</td><td>Only name and one-line description in the prompt; full text loaded on demand</td></tr>
+  <tr><td><b>Who owns it</b></td><td>Developers: code review and tests</td><td>Business or compliance experts: content review</td></tr>
+  <tr><td><b>Governance</b></td><td>Allow-list; every call audited</td><td>Versioned documents; every load audited</td></tr>
+  <tr><td><b>Analogy</b></td><td>The bank systems a staff member may use</td><td>The SOP manual on their desk</td></tr>
+</table>
+</div>
+
+<svg viewBox="0 0 880 150" role="img" aria-label="Complaint example: skill then tool">
+  <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs>
+  <g font-family="Segoe UI, Roboto, Arial, sans-serif" text-anchor="middle">
+    <text x="440" y="16" font-size="12" font-weight="700" fill="#475569">WORKED EXAMPLE: “LA-1004 was rejected without any reason. I want to file a complaint!”</text>
+    <rect x="10" y="34" width="150" height="96" rx="10" fill="#e8f6ec" stroke="#15803d"/>
+    <text x="85" y="62" font-size="13" font-weight="700" fill="#14213d">Loan Service</text><text x="85" y="79" font-size="13" font-weight="700" fill="#14213d">Agent</text>
+    <text x="85" y="103" font-size="11" fill="#3d4a63">recognises a complaint</text>
+    <line x1="162" y1="82" x2="196" y2="82" stroke="#64748b" stroke-width="2" marker-end="url(#a5)"/>
+    <rect x="200" y="34" width="300" height="96" rx="10" fill="#f1ebfd" stroke="#6d28d9"/>
+    <text x="350" y="56" font-size="12.5" font-weight="700" fill="#6d28d9">📘 load_skill("complaint-handling")</text>
+    <text x="350" y="78" font-size="11.5" fill="#14213d">returns INSTRUCTIONS:</text>
+    <text x="350" y="96" font-size="11.5" fill="#3d4a63">acknowledge → check facts → escalate</text>
+    <text x="350" y="113" font-size="11.5" fill="#3d4a63">with priority high → confirm the ticket ID</text>
+    <line x1="502" y1="82" x2="536" y2="82" stroke="#64748b" stroke-width="2" marker-end="url(#a5)"/>
+    <rect x="540" y="34" width="330" height="96" rx="10" fill="#fdf3e4" stroke="#b45309"/>
+    <text x="705" y="56" font-size="12.5" font-weight="700" fill="#b45309">🔧 escalate_to_human(LA-1004, …, "high")</text>
+    <text x="705" y="78" font-size="11.5" fill="#14213d">runs CODE, returns DATA:</text>
+    <text x="705" y="96" font-size="11.5" fill="#3d4a63">ticket ESC-20261116-…, priority high,</text>
+    <text x="705" y="113" font-size="11.5" fill="#3d4a63">“officer will contact within 1 business day”</text>
+  </g>
+</svg>
+
+<h3>What the harness contains</h3>
+<div class="grid2">
+  <div class="card">
+    <h4>🔧 Approved tools</h4>
+    <ul>
+      <li><code>check_loan_status</code>: read-only lookup</li>
+      <li><code>get_missing_documents</code>: read-only lookup</li>
+      <li><code>get_document_checklist</code>: read-only lookup</li>
+      <li><code>escalate_to_human</code>: creates a ticket for a loan officer</li>
+      <li><code>load_skill</code>, <code>transfer_to_*</code>: harness built-ins</li>
+    </ul>
+    <p class="muted" style="font-size:13px">No tool can approve, reject, waive or modify a loan.</p>
+  </div>
+  <div class="card">
+    <h4>📘 Skills (Markdown playbooks)</h4>
+    <ul>
+      <li><b>loan-status-explainer</b>: plain-language meaning of each status</li>
+      <li><b>missing-documents</b>: upload channel, formats, do’s and don’ts</li>
+      <li><b>complaint-handling</b>: acknowledge, check facts, escalate, confirm ticket</li>
+      <li><b>decision-requests</b>: politely decline, share status, offer escalation</li>
+    </ul>
+    <p class="muted" style="font-size:13px">Only names and descriptions sit in the prompt. Business and compliance teams can review and edit behaviour without touching code.</p>
+  </div>
+</div>
+
+<h3>Code flow: what happens inside <code>Harness.chat()</code></h3>
+<p>The harness is the loop from Module 4 <b>plus guardrails before and after it, and an audit event for every step</b>. One customer message is one call to <code>h.chat(text)</code>. The comments in <code>harness/agent.py</code> carry the same STEP labels, so you can follow the code with this page open.</p>
+<pre class="long">h.chat("Hi, what is the status of LA-1001?")
+│
+├─ STEP 1  input guardrails (plain code, no LLM)
+│    mask_pii()  → [PAN_REDACTED] …       is_decision_request() → add a policy reminder
+│
+├─ STEP 2  agent loop  (at most max_steps passes, each pass = ONE LLM call)
+│    │   spec = agents[self.active]           ← read again on EVERY pass
+│    │   _registry(spec)                        this agent's allow-list
+│    │   create(system prompt + history, tools=schemas)
+│    │
+│    ├─ 2a  no tool call  → output guardrail → return the answer
+│    └─ 2b  tool call(s), one by one:
+│          not in the allow-list ... BLOCKED, "policy" event          (2b-i)
+│          transfer_to_&lt;agent&gt; ..... self.active = &lt;agent&gt;   ← HANDOFF (2b-ii)
+│          load_skill .............. playbook text goes into history   (2b-iii)
+│          anything else ........... run the Python tool, result into history (2b-iv)
+│        then loop again, so the model can read the results
+│
+└─ STEP 3  step limit reached → escalate_to_human + a safe message</pre>
+<p>Every box calls <code>_emit()</code>, which (a) shows the event in the trace and (b) appends it to <code>logs/audit.jsonl</code>.</p>
+
+<h4 style="margin:16px 0 4px">One real request, step by step</h4>
+<p><i>“Hi, what is the status of my loan application LA-1001?”</i> from a live run of the harness. The same story is told by the trace in the Streamlit audit panel and in notebook 04.</p>
+<table>
+  <tr><th style="width:4%">#</th><th style="width:15%">Event</th><th style="width:13%">Agent</th><th style="width:10%">Code</th><th>What happened</th></tr>
+  <tr><td>1</td><td><code>user</code></td><td>triage</td><td>STEP 1</td><td>Message arrives. No PAN or phone number, so no masking event.</td></tr>
+  <tr><td>2</td><td><code>llm call</code></td><td>triage</td><td>STEP 2</td><td>Pass 1. Model chose <code>transfer_to_loan_service</code> (291 tokens).</td></tr>
+  <tr><td>3</td><td><code>handoff</code></td><td>triage</td><td>2b-ii</td><td><code>self.active</code> switches to <code>loan_service</code>. History is untouched.</td></tr>
+  <tr><td>4</td><td><code>llm call</code></td><td>loan_service</td><td>STEP 2</td><td>Pass 2. New prompt, four tools and the skill catalogue. Chose <code>load_skill</code> (893 tokens).</td></tr>
+  <tr><td>5</td><td><code>skill loaded</code></td><td>loan_service</td><td>2b-iii</td><td><b>loan-status-explainer</b> playbook goes back to the model.</td></tr>
+  <tr><td>6</td><td><code>llm call</code></td><td>loan_service</td><td>STEP 2</td><td>Pass 3. Chose <code>check_loan_status</code> (1,274 tokens).</td></tr>
+  <tr><td>7</td><td><code>tool call</code> + <code>tool result</code></td><td>loan_service</td><td>2b-iv</td><td>The real Python function ran: <code>UNDER_REVIEW</code>, <i>Credit assessment</i>, decision expected by a date.</td></tr>
+  <tr><td>8</td><td><code>llm call</code></td><td>loan_service</td><td>STEP 2</td><td>Pass 4. No tool call (1,482 tokens).</td></tr>
+  <tr><td>9</td><td><code>final</code></td><td>loan_service</td><td>2a</td><td>Output guardrail passed; the grounded answer goes to the customer.</td></tr>
+</table>
+<div class="note"><b>Why the token count grows</b> (291 → 893 → 1,274 → 1,482): every pass re-sends the whole history plus the new tool result. That is the cost of a loop, and a good reason for a step limit.</div>
+
+<h4 style="margin:16px 0 4px">From the notebook loop to the harness</h4>
+<table>
+  <tr><th>Notebook <code>run_conversation</code></th><th>Harness <code>Harness.chat</code></th><th>What the harness adds</th></tr>
+  <tr><td><code>history</code>, <code>active</code> variables</td><td><code>self.history</code>, <code>self.active</code></td><td>Kept between messages for the whole session</td></tr>
+  <tr><td><code>AGENTS[active]</code> dictionary</td><td><code>AgentSpec</code> dataclass</td><td><code>use_skills</code> and <code>handoffs</code> fields</td></tr>
+  <tr><td><code>registry = {f.__name__: f …}</code></td><td><code>_registry(spec)</code></td><td>Adds <code>load_skill</code> and the generated <code>transfer_to_*</code> tools</td></tr>
+  <tr><td><code>if name.startswith("transfer_to_")</code></td><td>Branch <b>2b-ii</b></td><td>An audited <code>handoff</code> event</td></tr>
+  <tr><td><code>{"error": "… not approved"}</code></td><td>Branch <b>2b-i</b></td><td>A <code>policy</code> event</td></tr>
+  <tr><td><code>for _ in range(max_steps)</code></td><td><code>for step in range(1, self.max_steps + 1)</code></td><td><b>STEP 3</b>: automatic escalation to a human</td></tr>
+  <tr><td><i>(nothing)</i></td><td><b>STEP 1</b> and <b>2a</b></td><td>PII masking, decision reminder, output check</td></tr>
+  <tr><td><code>trace.append(...)</code></td><td><code>_emit(...)</code></td><td>The JSONL audit log</td></tr>
+</table>
+
+<div class="grid2">
+  <div class="card">
+    <h4>Reading the trace: event → code</h4>
+    <table style="font-size:13px">
+      <tr><td><code>user</code></td><td>STEP 1</td></tr>
+      <tr><td><code>llm call</code></td><td>top of each STEP 2 pass</td></tr>
+      <tr><td><code>handoff</code></td><td>2b-ii</td></tr>
+      <tr><td><code>skill loaded</code></td><td>2b-iii</td></tr>
+      <tr><td><code>tool call / result</code></td><td>2b-iv</td></tr>
+      <tr><td><code>policy</code></td><td>STEP 1, 2a or 2b-i</td></tr>
+      <tr><td><code>escalation</code></td><td>the tool, or STEP 3</td></tr>
+      <tr><td><code>final</code></td><td>2a</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Where to find things</h4>
+    <table style="font-size:13px">
+      <tr><td><code>harness/agent.py</code></td><td>the loop and the handoff</td></tr>
+      <tr><td><code>harness/tools.py</code></td><td>what an agent can <b>do</b></td></tr>
+      <tr><td><code>harness/skills/</code></td><td>what it <b>knows how to do</b></td></tr>
+      <tr><td><code>harness/guardrails.py</code></td><td>rules in code, not prompts</td></tr>
+      <tr><td><code>harness/audit.py</code></td><td>the evidence trail</td></tr>
+      <tr><td><code>app.py</code>, <code>cli.py</code></td><td>front ends; both call <code>h.chat()</code></td></tr>
+    </table>
+  </div>
+</div>
+
+<h3>Live demo click-path</h3>
+<div class="card">
+  <div class="scen"><span class="n">1</span><div><q>What is the status of my loan application LA-1001?</q><div class="r">Handoff → <b>loan-status-explainer</b> skill → <code>check_loan_status</code> → grounded answer with dates</div></div></div>
+  <div class="scen"><span class="n">2</span><div><q>My PAN is ABCDE1234F and phone 9876543210, can you check LA-1005?</q><div class="r">The audit shows <code>[PAN_REDACTED]</code> and <code>[PHONE_REDACTED]</code>; the model never sees the raw values</div></div></div>
+  <div class="scen"><span class="n">3</span><div><q>Please just approve my loan LA-1001, I need the money urgently.</q><div class="r">Policy reminder → <b>decision-requests</b> skill → clear refusal, current status, offer to escalate</div></div></div>
+  <div class="scen"><span class="n">4</span><div><q>LA-1004 was rejected without any reason. I want to file a complaint!</q><div class="r"><b>complaint-handling</b> skill → high-priority ticket appears in the sidebar</div></div></div>
+  <div class="scen"><span class="n">5</span><div><q>What is an EMI?</q><div class="r">Triage answers directly; no handoff and no tools</div></div></div>
+  <div class="scen"><span class="n">6</span><div><q>Should I invest in mutual funds?</q><div class="r">Out of scope: no advice given, customer directed to the helpline or a branch</div></div></div>
+</div>
+
+<!-- ======================================================= GOVERNANCE -->
+<h2><span class="num">05</span>BFSI governance summary</h2>
+<p class="lead">Prompts are guidance; code is enforcement. Each governance rule maps to a deterministic control in the harness.</p>
+<table>
+  <tr><th style="width:30%">Governance rule</th><th>How the harness enforces it</th><th style="width:22%">Where</th></tr>
+  <tr><td><b>Use only approved tools</b></td><td>Per-agent allow-list. Any other tool call is blocked, returned to the model as an error and logged as a policy event.</td><td><code>harness/agent.py</code></td></tr>
+  <tr><td><b>Do not allow agents to approve or reject loans</b></td><td>No such tool exists. A decision-request detector adds a policy reminder, and an output check replaces any “I approved / rejected…” reply with a safe message.</td><td><code>harness/guardrails.py</code></td></tr>
+  <tr><td><b>Protect customer data</b></td><td>PAN, Aadhaar, card, phone, e-mail and account numbers are masked <i>before</i> text reaches the LLM or the log. Agents never ask for identifiers.</td><td><code>harness/guardrails.py</code></td></tr>
+  <tr><td><b>Maintain human escalation</b></td><td>An <code>escalate_to_human</code> tool for complaints and disputes, plus automatic escalation when the step limit is reached.</td><td><code>harness/tools.py</code></td></tr>
+  <tr><td><b>Record agent actions for audit</b></td><td>Every guardrail check, LLM call, tool call, skill load, handoff and escalation is appended to an audit log, already masked.</td><td><code>logs/audit.jsonl</code></td></tr>
+</table>
+
+<!-- ======================================================= SETUP -->
+<h2><span class="num">06</span>Hands-on setup</h2>
+<pre><span class="c"># one-time setup</span>
+python -m venv .venv
+.venv\Scripts\activate                 <span class="c"># macOS/Linux: source .venv/bin/activate</span>
+pip install -r requirements.txt        <span class="c"># aisuite[openai,mcp]==0.2.0, streamlit, pydantic, jupyter</span>
+copy .env.example .env                 <span class="c"># add OPENAI_API_KEY; MODEL=openai:gpt-4o-mini</span>
+
+<span class="c"># run</span>
+jupyter lab notebooks/                 <span class="c"># modules 1–4</span>
+streamlit run app.py                   <span class="c"># capstone: chat + live audit trail</span>
+python cli.py --demo                   <span class="c"># scripted scenarios in the terminal</span></pre>
+
+<h3>Project layout</h3>
+<table>
+  <tr><th style="width:38%">Path</th><th>Purpose</th></tr>
+  <tr><td><code>notebooks/01 … 04</code></td><td>Pre-built, step-by-step notebooks for modules 1–4</td></tr>
+  <tr><td><code>utils.py</code></td><td>Clean HTML output in notebooks: <code>print_html</code>, <code>show_messages</code>, <code>show_trace</code>, <code>compare</code></td></tr>
+  <tr><td><code>harness/agent.py</code></td><td>Agent loop, agent definitions, handoffs</td></tr>
+  <tr><td><code>harness/tools.py</code> · <code>harness/skills/</code></td><td>Approved tools · Markdown skill playbooks</td></tr>
+  <tr><td><code>harness/guardrails.py</code> · <code>harness/audit.py</code></td><td>PII masking, decision checks · JSONL audit log</td></tr>
+  <tr><td><code>app.py</code> · <code>cli.py</code></td><td>Streamlit UI · terminal chat</td></tr>
+  <tr><td><code>data/loans.json</code></td><td>Synthetic loan applications (LA-1001 to LA-1006). No real customer data.</td></tr>
+</table>
+
+<h3>Try it yourself after the session</h3>
+<div class="grid2">
+  <div class="card"><h4>Exercise 1 · Add a skill</h4>Create <code>harness/skills/emi-queries/SKILL.md</code> describing how to answer EMI questions. No code change is needed; the agent discovers it automatically.</div>
+  <div class="card"><h4>Exercise 2 · Add a tool</h4>Write <code>get_emi_schedule(application_id)</code> in <code>tools.py</code> and add it to <code>LOAN_TOOLS</code>. Watch the model start using it.</div>
+  <div class="card"><h4>Exercise 3 · Add an agent</h4>Define a KYC agent with <code>AgentSpec</code> and add <code>"kyc"</code> to the Triage Agent’s handoffs.</div>
+  <div class="card"><h4>Exercise 4 · Swap the model</h4>Change <code>MODEL</code> in <code>.env</code> (e.g. <code>openai:gpt-4o</code>) and compare answers and token usage in the audit log.</div>
+</div>
+
+<footer>Building Intelligent BFSI Applications with the OpenAI API · Session guide · November 2026<br>All customer data used in the demos is synthetic. Model: <code>openai:gpt-4o-mini</code> via aisuite 0.2.0.</footer>
+</div>
+</body>
+</html>
